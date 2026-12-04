@@ -26,6 +26,7 @@ app = FastAPI(
     description="Educational cardiovascular dataset classification API. Not for medical use.",
     version="1.0.0",
     lifespan=lifespan,
+    telemetry={"logs": False},
 )
 
 app_env = os.getenv("APP_ENV", "development").lower()
