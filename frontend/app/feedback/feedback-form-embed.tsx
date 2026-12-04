@@ -25,18 +25,25 @@ export function FeedbackFormEmbed() {
       >
         {isOpen ? "Close feedback form" : "Open Feedback"}
       </button>
-      {isOpen && (
-        <div id="feedback-form-panel" className="feedback-form-shell" aria-busy={!loaded}>
-          {!loaded && <p className="feedback-form-loading" aria-live="polite">Loading feedback form…</p>}
-          <iframe
-            className="feedback-form-frame"
-            src={FEEDBACK_FORM_EMBED_URL}
-            title="CardioCheck user feedback form"
-            referrerPolicy="strict-origin-when-cross-origin"
-            onLoad={() => setLoaded(true)}
-          />
-        </div>
-      )}
+      <div
+        id="feedback-form-panel"
+        className="feedback-form-shell"
+        aria-busy={isOpen && !loaded}
+        hidden={!isOpen}
+      >
+        {isOpen && (
+          <>
+            {!loaded && <p className="feedback-form-loading" aria-live="polite">Loading feedback form…</p>}
+            <iframe
+              className="feedback-form-frame"
+              src={FEEDBACK_FORM_EMBED_URL}
+              title="CardioCheck user feedback form"
+              referrerPolicy="strict-origin-when-cross-origin"
+              onLoad={() => setLoaded(true)}
+            />
+          </>
+        )}
+      </div>
     </div>
   );
 }
