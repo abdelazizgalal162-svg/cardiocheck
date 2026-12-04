@@ -41,9 +41,21 @@ class AssessmentRequest(BaseModel):
         }
 
 
+class PredictionProbabilities(BaseModel):
+    no_disease: float = Field(ge=0, le=1)
+    disease: float = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def probabilities_sum_to_one(self):
+        if abs(self.no_disease + self.disease - 1.0) > 1e-6:
+            raise ValueError("Class probabilities must sum to one.")
+        return self
+
+
 class PredictionResponse(BaseModel):
     prediction: Literal[0, 1]
     label: Literal["dataset_class_0", "dataset_class_1"]
+    probabilities: PredictionProbabilities
     model_name: str
     disclaimer: str
 

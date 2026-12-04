@@ -1,6 +1,10 @@
 from fastapi.testclient import TestClient
+import joblib
+import pandas as pd
+import pytest
 
 from backend.app.main import app
+from cardio import ARTIFACT
 
 
 def sample_request():
@@ -44,13 +48,33 @@ def test_valid_prediction_runs_actual_saved_pipeline():
     assert body["prediction"] in (0, 1)
     assert body["label"] == f"dataset_class_{body['prediction']}"
     assert "not a diagnosis" in body["disclaimer"].lower()
+    assert set(body["probabilities"]) == {"no_disease", "disease"}
+    assert abs(sum(body["probabilities"].values()) - 1.0) < 1e-6
+
+
+def test_returned_probabilities_match_saved_pipeline_classes():
+    bundle = joblib.load(ARTIFACT)
+    with TestClient(app) as client:
+        response = client.post("/api/v1/predict", json=sample_request())
+    assert response.status_code == 200
+    # Translate through the public request contract and compare against the exact
+    # saved estimator output, keyed by its class order rather than assumed order.
+    from backend.app.schemas.prediction import AssessmentRequest
+    request_values = AssessmentRequest.model_validate(sample_request()).to_model_values()
+    frame = pd.DataFrame([[request_values[key] for key in bundle["features"]]], columns=bundle["features"])
+    class_probabilities = dict(zip(map(int, bundle["pipeline"].classes_), bundle["pipeline"].predict_proba(frame)[0], strict=True))
+    assert response.json()["prediction"] == int(bundle["pipeline"].predict(frame)[0])
+    assert response.json()["probabilities"] == {
+        "no_disease": pytest.approx(float(class_probabilities[0])),
+        "disease": pytest.approx(float(class_probabilities[1])),
+    }
 
 
 def test_inference_failure_returns_safe_structured_server_error(monkeypatch):
     def fail_prediction(bundle, values):
         raise RuntimeError("internal model detail")
 
-    monkeypatch.setattr("backend.app.api.routes.predict", fail_prediction)
+    monkeypatch.setattr("backend.app.api.routes.predict_with_probabilities", fail_prediction)
     with TestClient(app) as client:
         response = client.post("/api/v1/predict", json=sample_request())
     assert response.status_code == 500

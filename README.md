@@ -1,6 +1,6 @@
 # CardioCheck — Intelligent Cardiovascular Insights
 
-CardioCheck is an educational web application around the existing cardiovascular dataset classifier. A Next.js App Router site calls a FastAPI service, which validates submitted examples and runs the saved scikit-learn pipeline. It returns only a dataset class label.
+CardioCheck is an educational web application around the existing cardiovascular dataset classifier. A Next.js App Router site calls a FastAPI service, which validates submitted examples and runs the saved scikit-learn pipeline. It returns the existing dataset class prediction plus the saved estimator's `predict_proba()` values for both source classes. Those outputs are not calibrated or interpreted as a person's medical risk.
 
 > **Educational use only.** This is not a clinical tool, diagnosis, personal risk estimate, or prediction of future disease. Do not use its output for health decisions. Use hypothetical examples only.
 
@@ -16,7 +16,7 @@ Captured from the actual local website. The Results image uses a hypothetical ex
 |---|---|---|
 | ![CardioCheck mobile landing page](docs/screenshots/landing-mobile.jpg) | ![CardioCheck mobile assessment page](docs/screenshots/assessment-mobile.jpg) | ![CardioCheck mobile results page](docs/screenshots/results-mobile.jpg) |
 
-These are genuine captures from the running website. Mobile screenshots use a 400 × 642 responsive browser viewport.
+These are genuine captures from the running website. Mobile screenshots use a 390 × 844 responsive browser viewport. The Results capture uses a real prediction from the saved pipeline; it is not a fabricated sample.
 
 ## Run locally
 
@@ -47,14 +47,14 @@ Open `http://localhost:3000`. Development mode defaults to the local API at `htt
 
 - `GET /health` — readiness and model-loaded state.
 - `GET /api/v1/model-info` — model details and verified holdout metrics.
-- `POST /api/v1/predict` — validated assessment mapped to the saved model's feature order; returns a dataset class only.
+- `POST /api/v1/predict` — validated assessment mapped to the saved model's feature order; returns the original dataset class and the estimator's class probabilities (`no_disease`, `disease`).
 - `GET /docs` — generated OpenAPI / Swagger reference.
 
 Assessment inputs stay in browser memory for the current session and are not saved to an account or database. Hosting platforms may retain operational logs. Do not enter identifying or real patient information.
 
 ## Model and evaluation
 
-The preserved artifact is `artifacts/cardio_pipeline.joblib`; required feature order and validation are shared through `cardio.py`. The pre-existing evaluation artifact reports an internal 20% stratified holdout with accuracy 0.7315, precision 0.7470, recall 0.6917, F1 0.7183, and ROC-AUC 0.8006 (n=13,719). These describe a dataset holdout, not clinical performance. The web integration does not retrain or change the selected model.
+The preserved artifact is `artifacts/cardio_pipeline.joblib`; required feature order and validation are shared through `cardio.py`. The pre-existing evaluation artifact reports an internal 20% stratified holdout with accuracy 0.7315, precision 0.7470, recall 0.6917, F1 0.7183, and ROC-AUC 0.8006 (n=13,719). These describe a dataset holdout, not clinical performance. The UI maps probability outputs by the saved estimator's `classes_` order. They are not calibrated clinical risk estimates. The web integration does not retrain or change the selected model.
 
 See the [model card](docs/model-card.md), [methodology and limitations](docs/limitations.md), [market analysis](docs/market-analysis.md), and [demo walkthrough](docs/demo.md).
 

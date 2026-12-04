@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, LoaderCircle, LockKeyhole } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, LoaderCircle, LockKeyhole } from "lucide-react";
 import { createPrediction, type AssessmentPayload } from "@/lib/api";
 import { useAssessment } from "@/lib/assessment-context";
 
@@ -13,6 +13,7 @@ type FormValues = {
   smoking: string; alcohol: string; active: string;
 };
 const emptyValues: FormValues = { age: "", gender: "", height: "", weight: "", systolic: "", diastolic: "", cholesterol: "", glucose: "", smoking: "", alcohol: "", active: "" };
+const steps = ["Basic information", "Health measurements", "Lifestyle", "Review"];
 
 function NumberField({ id, label, unit, value, onChange, min, max, step = 1, description }: {
   id: string; label: string; unit: string; value: string; onChange: (value: string) => void;
@@ -28,8 +29,13 @@ function SelectField({ id, label, value, onChange, options }: {
   return <div className="form-field"><label htmlFor={id}>{label}</label><select id={id} required value={value} onChange={(event) => onChange(event.target.value)}><option value="" disabled>Select one</option>{options.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}</select></div>;
 }
 
+function StepSection({ index, title, description, children }: { index: string; title: string; description: string; children: ReactNode }) {
+  return <section className="form-section"><div className="form-section-heading"><span className="section-index">{index}</span><div><h2>{title}</h2><p>{description}</p></div></div>{children}</section>;
+}
+
 export function AssessmentForm() {
   const [values, setValues] = useState<FormValues>(emptyValues);
+  const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [isPending, setIsPending] = useState(false);
   const [pressureError, setPressureError] = useState("");
@@ -40,9 +46,13 @@ export function AssessmentForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(""); setPressureError("");
-    if (Number(values.systolic) <= Number(values.diastolic)) {
-      setPressureError("Systolic pressure must be greater than diastolic pressure.");
-      document.getElementById("systolic")?.focus();
+    if (step < 3) {
+      if (step === 1 && Number(values.systolic) <= Number(values.diastolic)) {
+        setPressureError("Systolic pressure must be greater than diastolic pressure.");
+        document.getElementById("systolic")?.focus();
+        return;
+      }
+      setStep((current) => current + 1);
       return;
     }
     const payload: AssessmentPayload = {
@@ -67,25 +77,27 @@ export function AssessmentForm() {
   }
 
   return <form className="assessment-form" onSubmit={handleSubmit}>
-    <section className="form-section"><div className="form-section-heading"><span className="section-index">01</span><div><h2>Personal information</h2><p>Basic details used by the source dataset.</p></div></div><div className="field-grid field-grid-three">
+    <div className="wizard-progress" role="group" aria-label={`Step ${step + 1} of 4`}><div className="wizard-progress-top"><span>STEP {String(step + 1).padStart(2, "0")} OF 04</span><b>{steps[step]}</b></div><div className="wizard-track" aria-hidden="true">{steps.map((label, index) => <span key={label} className={index <= step ? "wizard-segment wizard-segment-active" : "wizard-segment"} />)}</div><ol className="wizard-step-labels">{steps.map((label, index) => <li key={label} aria-current={index === step ? "step" : undefined} className={index === step ? "wizard-step-current" : ""}>{label}</li>)}</ol></div>
+    {step === 0 && <StepSection index="01" title="Basic information" description="Enter demographic details for your example."><div className="field-grid field-grid-two">
       <NumberField id="age" label="Age" unit="years" min={18} max={100} value={values.age} onChange={(value) => update("age", value)} />
       <SelectField id="gender" label="Gender category" value={values.gender} onChange={(value) => update("gender", value)} options={[{ value: "female", label: "Female" }, { value: "male", label: "Male" }]} />
       <NumberField id="height" label="Height" unit="cm" min={120} max={220} value={values.height} onChange={(value) => update("height", value)} />
       <NumberField id="weight" label="Weight" unit="kg" min={30} max={200} step={0.1} value={values.weight} onChange={(value) => update("weight", value)} />
-    </div></section>
-    <section className="form-section"><div className="form-section-heading"><span className="section-index">02</span><div><h2>Blood pressure</h2><p>Enter values in millimetres of mercury.</p></div></div><div className="field-grid field-grid-two">
+    </div><p className="step-explainer">Use a hypothetical or de-identified example. Assessment entries stay in this tab to show your result.</p></StepSection>}
+    {step === 1 && <StepSection index="02" title="Health measurements" description="Enter the values and categories from your example."><div className="field-grid field-grid-two">
       <NumberField id="systolic" label="Systolic" unit="mmHg" min={70} max={250} value={values.systolic} onChange={(value) => update("systolic", value)} description="The upper number in a blood pressure reading." />
       <NumberField id="diastolic" label="Diastolic" unit="mmHg" min={40} max={200} value={values.diastolic} onChange={(value) => update("diastolic", value)} description="The lower number in a blood pressure reading." />
-    </div>{pressureError && <p className="field-error" role="alert">{pressureError}</p>}</section>
-    <section className="form-section"><div className="form-section-heading"><span className="section-index">03</span><div><h2>Health indicators</h2><p>Choose the category shown in your example data.</p></div></div><div className="field-grid field-grid-two">
       <SelectField id="cholesterol" label="Cholesterol" value={values.cholesterol} onChange={(value) => update("cholesterol", value)} options={[{ value: "normal", label: "Normal" }, { value: "above_normal", label: "Above normal" }, { value: "well_above_normal", label: "Well above normal" }]} />
       <SelectField id="glucose" label="Glucose" value={values.glucose} onChange={(value) => update("glucose", value)} options={[{ value: "normal", label: "Normal" }, { value: "above_normal", label: "Above normal" }, { value: "well_above_normal", label: "Well above normal" }]} />
+    </div>{pressureError && <p className="field-error" role="alert">{pressureError}</p>}</StepSection>}
+    {step === 2 && <StepSection index="03" title="Lifestyle" description="Choose the options represented by the example."><div className="field-grid field-grid-two">
       <SelectField id="smoking" label="Smoking" value={values.smoking} onChange={(value) => update("smoking", value)} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
       <SelectField id="alcohol" label="Alcohol consumption" value={values.alcohol} onChange={(value) => update("alcohol", value)} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
       <SelectField id="active" label="Physically active" value={values.active} onChange={(value) => update("active", value)} options={[{ value: "yes", label: "Yes" }, { value: "no", label: "No" }]} />
-    </div></section>
+    </div><p className="step-explainer">The classifier returns a source dataset class. Its output is not a diagnosis or a person-specific risk estimate.</p></StepSection>}
+    {step === 3 && <StepSection index="04" title="Review your example" description="Check all 11 fields before sending this example to the model."><dl className="wizard-review-grid"><div><dt>Age</dt><dd>{values.age} years</dd></div><div><dt>Gender category</dt><dd>{values.gender}</dd></div><div><dt>Height</dt><dd>{values.height} cm</dd></div><div><dt>Weight</dt><dd>{values.weight} kg</dd></div><div><dt>Systolic pressure</dt><dd>{values.systolic} mmHg</dd></div><div><dt>Diastolic pressure</dt><dd>{values.diastolic} mmHg</dd></div><div><dt>Cholesterol</dt><dd>{values.cholesterol.replaceAll("_", " ")}</dd></div><div><dt>Glucose</dt><dd>{values.glucose.replaceAll("_", " ")}</dd></div><div><dt>Smoking</dt><dd>{values.smoking}</dd></div><div><dt>Alcohol consumption</dt><dd>{values.alcohol}</dd></div><div><dt>Physically active</dt><dd>{values.active}</dd></div></dl></StepSection>}
     {error && <div className="form-error" role="alert"><b>We couldn’t complete the assessment.</b><span>{error}</span><button type="button" onClick={() => setError("")}>Dismiss</button></div>}
-    <div className="form-submit-row"><p><LockKeyhole size={15} /> Your example is only kept in this tab to show the result.</p><button className="button button-primary submit-button" type="submit" disabled={isPending}>{isPending ? <><LoaderCircle className="spin" size={17} /> Processing…</> : <>Review result <ArrowRight size={17} /></>}</button></div>
-    <p className="form-bottom-note"><Check size={15} /> You’ll be able to review the values you submitted before interpreting the class label.</p>
+    <div className="form-submit-row wizard-actions">{step > 0 ? <button className="button button-outline" type="button" onClick={() => { setStep((current) => current - 1); setError(""); }}><ArrowLeft size={16} /> Back</button> : <p><LockKeyhole size={15} /> Your example stays in this browser tab.</p>}<button className="button button-primary submit-button" type="submit" disabled={isPending}>{isPending ? <><LoaderCircle className="spin" size={17} /> Processing…</> : step === 3 ? <>Get model output <ArrowRight size={17} /></> : <>Continue <ArrowRight size={17} /></>}</button></div>
+    {step === 3 && <p className="form-bottom-note"><Check size={15} /> Your example is sent to the model only after you choose Get model output.</p>}
   </form>;
 }

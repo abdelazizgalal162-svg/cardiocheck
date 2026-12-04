@@ -16,7 +16,7 @@ Adding BMI produced CV ROC-AUC 0.8011 and F1 0.7216 versus 0.8014 and 0.7214 on 
 
 ## Outputs
 
-The model returns the source target class (0 or 1). It does not expose probability as an individual risk estimate. Scores are not calibrated or clinically interpreted.
+The model returns the source target class (0 or 1) and the saved estimator's `predict_proba()` output, mapped using its `classes_` attribute. Class 0 is “No Disease” and class 1 is “Disease” according to the preserved notebook. These probability outputs are not calibrated or clinically interpreted and must not be presented as an individual risk estimate.
 
 ## Caveats
 

@@ -46,7 +46,22 @@ def load_bundle(path: Path = ARTIFACT) -> dict:
 
 
 def predict_class(values: dict[str, Any], bundle: dict | None = None) -> int:
+    prediction, _ = predict_with_probabilities(values, bundle)
+    return prediction
+
+
+def predict_with_probabilities(values: dict[str, Any], bundle: dict | None = None) -> tuple[int, dict[int, float]]:
+    """Return the existing class prediction and estimator probabilities keyed by source class."""
     validate_measurements(values)
     bundle = bundle or load_bundle()
     ordered = pd.DataFrame([[values[key] for key in bundle["features"]]], columns=bundle["features"])
-    return int(bundle["pipeline"].predict(ordered)[0])
+    pipeline = bundle["pipeline"]
+    classes = [int(value) for value in getattr(pipeline, "classes_", [])]
+    if sorted(classes) != [0, 1] or not hasattr(pipeline, "predict_proba"):
+        raise ValueError("The saved estimator does not expose the expected binary class probabilities.")
+    prediction = int(pipeline.predict(ordered)[0])
+    raw_probabilities = pipeline.predict_proba(ordered)[0]
+    probabilities = {label: float(probability) for label, probability in zip(classes, raw_probabilities, strict=True)}
+    if prediction not in probabilities or abs(sum(probabilities.values()) - 1.0) > 1e-6:
+        raise ValueError("The saved estimator returned inconsistent class probabilities.")
+    return prediction, probabilities

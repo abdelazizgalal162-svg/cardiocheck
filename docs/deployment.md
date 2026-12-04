@@ -1,63 +1,50 @@
-# Vercel deployment
+# Existing Vercel deployment
 
-CardioCheck is configured for two separate Vercel Hobby projects connected to the same personal GitHub repository. This deployment guide covers the existing architecture; it does not use Render or any paid hosting product.
+CardioCheck uses the existing two-project Vercel Hobby setup connected to the GitHub repository [`abdelazizgalal162-svg/cardiocheck`](https://github.com/abdelazizgalal162-svg/cardiocheck). No additional projects, paid services, or billing changes are part of this release.
 
-## Current status
+| Application | Existing production URL | Vercel project root | Required production setting |
+|---|---|---|---|
+| Next.js frontend | <https://cardiocheck-web.vercel.app/> | `frontend/` | `NEXT_PUBLIC_API_BASE_URL=https://cardiocheck-api.vercel.app` |
+| FastAPI backend | <https://cardiocheck-api.vercel.app/> | repository root (`.`) | `APP_ENV=production`; `CORS_ORIGINS=https://cardiocheck-web.vercel.app`; `LOG_LEVEL=INFO` |
 
-- **Verified locally:** the frontend reads `NEXT_PUBLIC_API_BASE_URL`, does not use a localhost fallback in production, and the FastAPI app requires `CORS_ORIGINS` when `APP_ENV=production`.
-- **Configured in this repository:** the frontend and backend project roots are documented below; the backend has a root `index.py` FastAPI entrypoint and a Python dependency manifest. `vercel.json` includes the model pipeline and evaluation metrics needed at inference and excludes the dataset and unrelated files.
-- **Not yet verified:** Vercel project creation, deployment URLs, environment-variable values in Vercel, public endpoint health, cross-origin requests, and the live prediction workflow. Do not treat the example domain names below as deployed URLs.
-- **Account plan:** the connected Vercel workspace was previously observed on Hobby. Vercel describes Hobby as free for personal, non-commercial use. This educational project must remain within that plan's terms and usage limits. No billing upgrade is authorized.
+## Current release status
 
-## Prerequisites
+- **Locally verified:** final production frontend build, all backend and frontend tests, typecheck, lint, and desktop/mobile assessment-to-results runs against the real saved model.
+- **Existing production services:** the URLs above are the previously configured services. This new code version has not been pushed or verified live yet.
+- **Local reviewed commit:** `510d0c097e18908a73db5d61f8359551b316325d` on `main`.
+- **Release action:** push the local commit to `main`. The existing Git-connected Vercel projects should build from that branch using their configured project roots. The backend changed to return `predict_proba()` output, so its existing project must also rebuild. The frontend depends on the added response fields and must rebuild as well.
+- **Publishing status:** the connected GitHub integration has write access to the existing repository. The reviewed tree is being published to `main`; deployment and public workflow checks remain pending until the GitHub and Vercel services confirm them.
+- **Billing:** keep both existing projects on Vercel Hobby. Do not select a paid upgrade or add billing details to complete this release.
 
-1. Push the reviewed project commit to the repository's default branch.
-2. Sign in to the Vercel account and keep the Hobby plan selected.
-3. In Vercel's Git repository connection screen, grant access only to `abdelazizgalal162-svg/cardiocheck` if repository-level selection is available.
+## Verify existing project settings
 
-## Create the FastAPI backend project
+In the existing `cardiocheck-web` project, confirm its Root Directory is `frontend` and its Production `NEXT_PUBLIC_API_BASE_URL` equals the backend origin above (no trailing slash). This value is embedded at build time, so redeploy the frontend after changing it.
 
-1. In Vercel, choose **Add New → Project** and import `abdelazizgalal162-svg/cardiocheck`.
-2. Set **Project Name** to `cardiocheck-api` and **Root Directory** to `.` (the repository root). Leave the root directory setting at the repository root; this is where `index.py`, `pyproject.toml`, and `requirements.txt` live.
-3. Use the FastAPI/Python framework detection. The root `index.py` exports the existing `backend.app.main:app`; `vercel.json` includes `cardio.py`, `artifacts/cardio_pipeline.joblib`, and `artifacts/final_metrics.json` in that Function.
-4. Add these **Production** environment variables before the first production deployment:
+In the existing `cardiocheck-api` project, confirm its Root Directory is the repository root and its Production variables are:
 
-   | Name | Value |
-   | --- | --- |
-   | `APP_ENV` | `production` |
-   | `CORS_ORIGINS` | `https://<actual-frontend-domain>` |
-   | `LOG_LEVEL` | `INFO` |
+| Name | Value |
+|---|---|
+| `APP_ENV` | `production` |
+| `CORS_ORIGINS` | `https://cardiocheck-web.vercel.app` |
+| `LOG_LEVEL` | `INFO` |
 
-5. Deploy, then verify `https://<actual-backend-domain>/health` returns HTTP 200 and JSON containing `"model_loaded": true`. Also verify `/api/v1/model-info`.
+The repository root `index.py`, `pyproject.toml`, `requirements.txt`, and `vercel.json` define the FastAPI entry point, dependencies, and function bundle. `vercel.json` includes the saved model and `artifacts/final_metrics.json`; it excludes the raw CSV, notebook, tests, and frontend assets from the API function bundle.
 
-## Create the Next.js frontend project
+## Public release verification
 
-1. In Vercel, import the same repository again as a new project; do not use the API project.
-2. Set **Project Name** to `cardiocheck` and **Root Directory** to `frontend`. Vercel should detect Next.js.
-3. Add `NEXT_PUBLIC_API_BASE_URL` with the exact HTTPS origin of the deployed backend, without a trailing slash (for example, `https://<actual-backend-domain>`). Add it to **Production** and any preview environments that need to call the production API.
-4. Deploy. Record the real production domain Vercel assigns, then update the backend's `CORS_ORIGINS` to that exact origin. Redeploy the backend after changing the variable; redeploy the frontend if its API URL changed.
+After both existing projects finish deploying the pushed commit:
 
-## Verify the public workflow
+1. Open the frontend URL and visit Landing, Assessment, Methodology, About, Feedback, and Results.
+2. Check backend readiness at <https://cardiocheck-api.vercel.app/health>; expect HTTP 200 and `{"status":"ok","model_loaded":true}`.
+3. Check <https://cardiocheck-api.vercel.app/api/v1/model-info> and verify the model name, 11-feature contract, and holdout metrics.
+4. Submit a hypothetical example through the public Assessment page. Confirm the response includes class `0` or `1` and the two real model class probabilities, which sum to one; confirm the Results page shows the matching source label and input summary.
+5. Check that the browser request contains `Access-Control-Allow-Origin: https://cardiocheck-web.vercel.app`, and that no request goes to localhost.
+6. Check Vercel deployment logs for startup or browser API errors and keep both projects on Hobby.
 
-Use the real Vercel-assigned URLs, not placeholders:
+This workspace's local browser run confirmed the same workflow against the local FastAPI service and real saved artifact. That does not substitute for the public verification above.
 
-1. Open the frontend origin and check Landing, Assessment, and Results navigation.
-2. Load the backend `/health` and `/api/v1/model-info` endpoints.
-3. Submit a hypothetical, valid assessment from the public frontend; confirm the result is returned by the deployed API.
-4. Submit invalid values and verify the form/API displays validation feedback.
-5. In browser developer tools, confirm the prediction request succeeds and the response includes the frontend origin in `Access-Control-Allow-Origin`. Confirm there are no API requests to localhost.
-6. Review the Vercel deployment logs and confirm both projects remain on Hobby with no paid add-ons or billing changes.
+## Data and secrets
 
-## Repository and data handling
+The row-level `data/cardio_train.csv` stays excluded because the dataset listing did not provide verifiable redistribution terms. Users who need it for training should obtain it through the [original Kaggle listing](https://www.kaggle.com/datasets/sulianova/cardiovascular-disease-dataset), review its current terms, and place it at `data/cardio_train.csv` locally. Model inference does not require the CSV.
 
-`data/cardio_train.csv` is intentionally not tracked because the upstream listing did not provide a verifiable redistribution license. The saved inference model and metrics are tracked and included by the backend deployment configuration. The source notebook is retained in the repository and excluded from the deployed Python Function bundle. Refer to [`../data/README.md`](../data/README.md) for local dataset setup.
-
-Do not commit `.env` files, credentials, tokens, or local dataset files. The expected local variable names are listed in `.env.example`; frontend local settings belong in the ignored `frontend/.env.local`.
-
-## Troubleshooting
-
-- **Backend fails at startup:** check that Vercel used the repository root, detected Python, and installed the root `requirements.txt`; verify `APP_ENV` and `CORS_ORIGINS` are set in the Production environment.
-- **Model file missing:** inspect the backend build output for `artifacts/cardio_pipeline.joblib` and `artifacts/final_metrics.json`; both must be included in the Function bundle.
-- **Browser CORS error:** make `CORS_ORIGINS` exactly match the frontend's deployed origin, including scheme and excluding a path or trailing slash, then redeploy the backend.
-- **Frontend says service is unconfigured:** check the Production value of `NEXT_PUBLIC_API_BASE_URL` and redeploy the frontend. `NEXT_PUBLIC_` values are embedded during the build.
-- **Hobby restriction or quota is reached:** do not enable billing or upgrade. Pause deployment and investigate within the free plan limits first.
+Do not commit `.env`, `.env.local`, Vercel credentials, tokens, or real assessment data. `.env.example` contains variable names and local-development examples only. The original notebook and model/evaluation artifacts remain preserved in the repository.

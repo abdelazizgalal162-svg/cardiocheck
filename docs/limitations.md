@@ -6,6 +6,6 @@
 - **Bias:** No sufficient demographic, geographic, or subgroup evidence is available to establish fairness. The source categories are coarse and may not represent people well.
 - **Generalization:** A random internal holdout does not equal external or prospective validation.
 - **Threshold:** The default estimator threshold is not selected for clinical sensitivity or specificity tradeoffs.
-- **Calibration:** Probability estimates are not shown because calibration and clinical meaning have not been established.
+- **Calibration:** The interface displays the saved estimator's class probabilities because they are available from `predict_proba()`. They have not been clinically calibrated or given individual-risk meaning and must not be treated as personal cardiovascular risk.
 - **Privacy:** The app does not persist submitted rows by design, but deployment infrastructure may record operational logs. Do not enter identifying or real patient information.
 - **Safety:** Do not use for diagnosis, reassurance, treatment, medication, or individual risk decisions. Seek qualified health advice for health concerns.

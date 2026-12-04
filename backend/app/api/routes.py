@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Request
 
 from backend.app.schemas.prediction import AssessmentRequest, ModelInfoResponse, PredictionResponse
-from backend.app.services.model_service import predict
+from backend.app.services.model_service import predict_with_probabilities
 
 router = APIRouter()
 
@@ -30,7 +30,7 @@ def model_info(request: Request):
 def create_prediction(payload: AssessmentRequest, request: Request):
     bundle = request.app.state.model_bundle
     try:
-        result = predict(bundle, payload.to_model_values())
+        result, class_probabilities = predict_with_probabilities(bundle, payload.to_model_values())
     except Exception as exc:
         raise HTTPException(status_code=500, detail={
             "code": "inference_failed",
@@ -39,6 +39,10 @@ def create_prediction(payload: AssessmentRequest, request: Request):
     return PredictionResponse(
         prediction=result,
         label=f"dataset_class_{result}",
+        probabilities={
+            "no_disease": class_probabilities[0],
+            "disease": class_probabilities[1],
+        },
         model_name=bundle["model_name"],
         disclaimer=("Educational model output only. This is not a diagnosis, clinical risk estimate, "
                     "or substitute for professional medical advice."),

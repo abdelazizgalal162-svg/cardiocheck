@@ -2,7 +2,7 @@ import json
 import logging
 from pathlib import Path
 
-from cardio import load_bundle, predict_class
+from cardio import load_bundle, predict_class, predict_with_probabilities as run_prediction
 
 logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -21,4 +21,12 @@ def predict(bundle: dict, values: dict) -> int:
         return predict_class(values, bundle)
     except Exception:
         logger.exception("Model inference failed")
+        raise
+
+
+def predict_with_probabilities(bundle: dict, values: dict) -> tuple[int, dict[int, float]]:
+    try:
+        return run_prediction(values, bundle)
+    except Exception:
+        logger.exception("Model inference with probabilities failed")
         raise

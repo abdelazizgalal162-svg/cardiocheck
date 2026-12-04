@@ -15,6 +15,7 @@ export type AssessmentPayload = {
 export type PredictionResult = {
   prediction: 0 | 1;
   label: "dataset_class_0" | "dataset_class_1";
+  probabilities: { no_disease: number; disease: number };
   model_name: string;
   disclaimer: string;
 };

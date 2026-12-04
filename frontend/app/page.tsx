@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ArrowRight, Check, ChevronRight, HeartPulse, ShieldCheck, Sparkles } from "lucide-react";
+import { Activity, ArrowRight, ChevronRight, HeartPulse, ShieldCheck, Sparkles } from "lucide-react";
 import { ModelSnapshot } from "@/app/components/model-snapshot";
 
 const steps = [
@@ -13,11 +13,11 @@ export default function Home() {
     <section className="hero-section page-shell">
       <div className="hero-copy">
         <div className="eyebrow"><span className="status-dot" /> A transparent ML learning experience</div>
-        <h1>Make sense of the model.<br /><span>Keep people first.</span></h1>
+        <h1>Explore cardiovascular data<br /><span>through machine learning.</span></h1>
         <p className="hero-lede">Explore how a machine-learning model reads a small set of health measurements and maps them to a label from its source dataset.</p>
         <div className="hero-actions">
-          <Link className="button button-primary" href="/assessment">Start an assessment <ArrowRight size={17} /></Link>
-          <Link className="button button-quiet" href="/methodology">Explore the methodology <ChevronRight size={17} /></Link>
+          <Link className="button button-primary" href="/assessment">Explore assessment <ArrowRight size={17} /></Link>
+          <Link className="button button-quiet" href="#how-it-works">How it works <ChevronRight size={17} /></Link>
         </div>
         <div className="hero-note"><ShieldCheck size={16} /> Educational only · not a diagnosis or individual risk estimate</div>
       </div>
@@ -25,12 +25,11 @@ export default function Home() {
         <div className="preview-glow" />
         <div className="preview-card">
           <div className="preview-top"><span className="brand-mark small"><HeartPulse size={18} /></span><div><b>CardioCheck</b><small>Assessment preview</small></div><span className="preview-tag">Example</span></div>
-          <div className="preview-heading"><div><small>MODEL OUTPUT</small><h2>Dataset class 1</h2></div><div className="class-glyph"><Activity size={23} /></div></div>
+          <div className="preview-heading"><div><small>THE WORKFLOW</small><h2>A transparent pipeline</h2></div><div className="class-glyph"><Activity size={23} /></div></div>
           <div className="preview-divider" />
-          <div className="preview-inputs"><span>Submitted example</span><b>11 fields reviewed <Check size={15} /></b></div>
-          <div className="preview-bars" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-          <div className="preview-foot"><ShieldCheck size={16} /><span>Class label only. No medical risk percentage.</span></div>
-          <div className="preview-watermark">ILLUSTRATIVE UI · NOT A PREDICTION</div>
+          <div className="preview-steps"><span><i>01</i> Sample input</span><ArrowRight size={15} /><span><i>02</i> Saved model</span><ArrowRight size={15} /><span><i>03</i> Dataset label</span></div>
+          <div className="preview-foot"><ShieldCheck size={16} /><span>Educational output only. Not a health conclusion.</span></div>
+          <div className="preview-watermark">EXAMPLE WORKFLOW · NO SAMPLE PREDICTION SHOWN</div>
         </div>
         <div className="floating-note"><span className="note-icon"><Sparkles size={16} /></span><span><b>Built for clarity</b><small>Transparent by design</small></span></div>
       </div>
@@ -45,7 +44,7 @@ export default function Home() {
       <div className="steps-grid">{steps.map((step) => <article className="step-card" key={step.n}><span className="step-number">{step.n}</span><h3>{step.title}</h3><p>{step.copy}</p></article>)}</div>
     </section>
     <section className="metrics-band page-shell">
-      <div className="metrics-intro"><div className="eyebrow eyebrow-light">Measured, not promised</div><h2>One holdout.<br />Clear context.</h2><p>These are dataset test metrics from one held-out sample. They do not establish clinical performance or individual health risk.</p><Link href="/methodology" className="text-link text-link-light">See the evaluation <ArrowRight size={16} /></Link></div>
+      <div className="metrics-intro"><div className="eyebrow eyebrow-light">Measured, not promised</div><h2>One holdout. Clear context.</h2><p>These are dataset test metrics from one held-out sample. They do not establish clinical performance or individual health risk.</p><Link href="/methodology" className="text-link text-link-light">See the evaluation <ArrowRight size={16} /></Link></div>
       <ModelSnapshot />
     </section>
     <section className="closing-cta page-shell"><div><div className="eyebrow">Curious about the workflow?</div><h2>Try a sample assessment.</h2><p>Use a hypothetical or de-identified example to explore the interface.</p></div><Link className="button button-primary" href="/assessment">Go to assessment <ArrowRight size={17} /></Link></section>
