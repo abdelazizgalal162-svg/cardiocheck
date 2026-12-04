@@ -15,8 +15,9 @@ export default function FeedbackPage() {
         <div className="eyebrow">FEEDBACK &amp; CONTACT</div>
         <h1>Help make the learning experience clearer.</h1>
         <p>
-          Share a bug, suggestion, or general feedback using the form below. Your response is
-          collected through Google Forms and is not stored by CardioCheck.
+          Share a bug, suggestion, or general feedback. The form opens only when you choose
+          Open Feedback. Your response is collected through Google Forms and is not stored by
+          CardioCheck.
         </p>
         <div className="feedback-note">
           <ShieldCheck size={19} />
@@ -39,4 +40,3 @@ export default function FeedbackPage() {
     </main>
   );
 }
-
