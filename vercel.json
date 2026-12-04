@@ -3,7 +3,7 @@
   "functions": {
     "index.py": {
       "includeFiles": "{cardio.py,artifacts/cardio_pipeline.joblib,artifacts/final_metrics.json}",
-      "excludeFiles": "{data/**,notebooks/**,frontend/**,legacy/**,train_model.py,tests/**,backend/tests/**,docs/**,outputs/**,work/**,artifacts/confusion_matrix.png,artifacts/data_audit.json,artifacts/feature_experiment.json,artifacts/model_comparison.csv,artifacts/permutation_importance.csv,artifacts/permutation_importance.png,artifacts/roc_curve.png}"
+      "excludeFiles": "{**/*.csv,**/*.png,**/tests/**,data/**,notebooks/**,frontend/**,legacy/**,docs/**,outputs/**,work/**,train_model.py}"
     }
   }
 }
