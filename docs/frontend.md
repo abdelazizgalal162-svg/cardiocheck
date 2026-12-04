@@ -8,7 +8,7 @@ The primary UI uses the Next.js App Router, React, TypeScript, Tailwind CSS, Luc
 - `/assessment` — grouped input form and API prediction request.
 - `/results` — class label and submitted-value review, held only in React memory for the current tab.
 - `/methodology` — dataset, evaluation, model, and limitations.
-- `/feedback` — transparent note that no submission service exists.
+- `/feedback` — an embedded public Google Form with an external fallback link. Responses are handled and stored by Google Forms, not in the CardioCheck application.
 
 ## API connection
 
@@ -19,3 +19,4 @@ The primary UI uses the Next.js App Router, React, TypeScript, Tailwind CSS, Luc
 From `frontend/`: `npm ci`, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 The result is intentionally not written to local storage or placed in a URL. Reloading or closing the tab clears the current assessment.
+
