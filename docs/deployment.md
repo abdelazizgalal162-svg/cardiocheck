@@ -5,20 +5,19 @@ CardioCheck uses the existing two-project Vercel Hobby setup connected to the Gi
 | Application | Existing production URL | Vercel project root | Required production setting |
 |---|---|---|---|
 | Next.js frontend | <https://cardiocheck-web.vercel.app/> | `frontend/` | `NEXT_PUBLIC_API_BASE_URL=https://cardiocheck-api.vercel.app` |
-| FastAPI backend | <https://cardiocheck-api.vercel.app/> | repository root (`.`) | `APP_ENV=production`; `CORS_ORIGINS=https://cardiocheck-web.vercel.app`; `LOG_LEVEL=INFO` |
+| FastAPI backend | <https://cardiocheck-api.vercel.app/> | repository root (`.`) | `APP_ENV=production`; `CORS_ORIGINS=https://cardiocheck-web.vercel.app` (`LOG_LEVEL` defaults to `INFO`) |
 
 ## Current release status
 
-- **Locally verified:** final production frontend build, all backend and frontend tests, typecheck, lint, and desktop/mobile assessment-to-results runs against the real saved model.
-- **Existing production services:** the URLs above are the previously configured services. This new code version has not been pushed or verified live yet.
-- **Local reviewed commit:** `510d0c097e18908a73db5d61f8359551b316325d` on `main`.
-- **Release action:** push the local commit to `main`. The existing Git-connected Vercel projects should build from that branch using their configured project roots. The backend changed to return `predict_proba()` output, so its existing project must also rebuild. The frontend depends on the added response fields and must rebuild as well.
-- **Publishing status:** the connected GitHub integration has write access to the existing repository. The reviewed tree is being published to `main`; deployment and public workflow checks remain pending until the GitHub and Vercel services confirm them.
-- **Billing:** keep both existing projects on Vercel Hobby. Do not select a paid upgrade or add billing details to complete this release.
+- **GitHub:** verified release commit `3e731ac047a65c551baf448d8c5b2b9e5b48b54e` is on `main` in the existing repository.
+- **Vercel:** both existing production projects built that commit and reached `READY`: `cardiocheck-web` and `cardiocheck-api`.
+- **Public workflow:** headless Chromium completed the live Landing → Assessment → Review → Results flow. A valid hypothetical example reached the public FastAPI origin and returned HTTP 200 with the real model class and probabilities. Health, model metadata, cross-origin preflight, and the exact frontend CORS origin also returned successfully.
+- **Browser checks:** no page or console errors and no requests to localhost; the three public pages had no horizontal overflow at a 390 px mobile viewport. The saved desktop and mobile screenshots are in `docs/screenshots/`.
+- **Billing:** only the two existing Vercel projects were used. No paid service, project, or billing change was made.
 
 ## Verify existing project settings
 
-In the existing `cardiocheck-web` project, confirm its Root Directory is `frontend` and its Production `NEXT_PUBLIC_API_BASE_URL` equals the backend origin above (no trailing slash). This value is embedded at build time, so redeploy the frontend after changing it.
+The existing `cardiocheck-web` project uses Root Directory `frontend`; its production `NEXT_PUBLIC_API_BASE_URL` is configured to the backend origin above (no trailing slash). The live browser prediction verified this setting.
 
 In the existing `cardiocheck-api` project, confirm its Root Directory is the repository root and its Production variables are:
 
@@ -26,13 +25,13 @@ In the existing `cardiocheck-api` project, confirm its Root Directory is the rep
 |---|---|
 | `APP_ENV` | `production` |
 | `CORS_ORIGINS` | `https://cardiocheck-web.vercel.app` |
-| `LOG_LEVEL` | `INFO` |
+| `LOG_LEVEL` | Optional; defaults to `INFO` |
 
 The repository root `index.py`, `pyproject.toml`, `requirements.txt`, and `vercel.json` define the FastAPI entry point, dependencies, and function bundle. `vercel.json` includes the saved model and `artifacts/final_metrics.json`; it excludes the raw CSV, notebook, tests, and frontend assets from the API function bundle.
 
 ## Public release verification
 
-After both existing projects finish deploying the pushed commit:
+The release verification already completed for the deployed commit. To repeat it after a future configuration or code change:
 
 1. Open the frontend URL and visit Landing, Assessment, Methodology, About, Feedback, and Results.
 2. Check backend readiness at <https://cardiocheck-api.vercel.app/health>; expect HTTP 200 and `{"status":"ok","model_loaded":true}`.
@@ -40,8 +39,6 @@ After both existing projects finish deploying the pushed commit:
 4. Submit a hypothetical example through the public Assessment page. Confirm the response includes class `0` or `1` and the two real model class probabilities, which sum to one; confirm the Results page shows the matching source label and input summary.
 5. Check that the browser request contains `Access-Control-Allow-Origin: https://cardiocheck-web.vercel.app`, and that no request goes to localhost.
 6. Check Vercel deployment logs for startup or browser API errors and keep both projects on Hobby.
-
-This workspace's local browser run confirmed the same workflow against the local FastAPI service and real saved artifact. That does not substitute for the public verification above.
 
 ## Data and secrets
 

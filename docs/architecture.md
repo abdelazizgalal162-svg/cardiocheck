@@ -19,12 +19,12 @@ The App Router website is in `frontend/`. Server-rendered pages provide the land
 
 ## Backend
 
-The FastAPI application is in `backend/app/`. During lifespan startup, it loads the trusted model bundle and metrics once. Pydantic schemas reject missing, out-of-range, incorrectly typed, and unexpected fields. The request schema maps user-facing values to source dataset numeric categories, then calls shared `cardio.py` validation and inference. `cardio.py` enforces the model feature order and invokes the saved pipeline. The API returns a class label and explicit non-clinical disclaimer; it does not return individual probabilities.
+The FastAPI application is in `backend/app/`. During lifespan startup, it loads the trusted model bundle and metrics once. Pydantic schemas reject missing, out-of-range, incorrectly typed, and unexpected fields. The request schema maps user-facing values to source dataset numeric categories, then calls shared `cardio.py` validation and inference. `cardio.py` enforces the model feature order and invokes the saved pipeline. The API returns the predicted dataset class, both estimator probability values in the verified class order, and an explicit non-clinical disclaimer. These probabilities are not calibrated clinical risks.
 
 `GET /health` reports model readiness. `/api/v1/model-info` serves artifact metadata and stored evaluation metrics. `/api/v1/predict` runs inference. FastAPI generates the OpenAPI schema and interactive documentation at `/docs`.
 
 ## Deployment topology
 
-Frontend and backend are separate services. Docker Compose joins them locally with health checks. For hosted deployment, use a Next.js host and a container-capable Python host. The frontend's public API origin is a build-time environment value. The backend CORS allowlist must match the exact hosted frontend origin. There is no database, auth system, or patient history.
+Frontend and backend are separate services. Docker Compose joins them locally with health checks. The deployed application uses the existing two-project Vercel setup: Next.js with `frontend/` as its project root and FastAPI with the repository root as its project root. The frontend's public API origin is a build-time environment value. The backend CORS allowlist matches the exact hosted frontend origin. There is no database, auth system, or patient history.
 
 The Streamlit app is kept under `legacy/` as a reference and is not the primary product.

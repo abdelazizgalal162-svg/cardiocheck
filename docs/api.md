@@ -42,12 +42,16 @@ Response body:
 {
   "prediction": 0,
   "label": "dataset_class_0",
+  "probabilities": {
+    "no_disease": 0.7719376754293472,
+    "disease": 0.22806232457065276
+  },
   "model_name": "HistGradientBoosting (tuned)",
   "disclaimer": "Educational model output only. This is not a diagnosis, clinical risk estimate, or substitute for professional medical advice."
 }
 ```
 
-The class is determined at request time; this example response is illustrative. The API does not return probabilities.
+This is the actual response for the sample request above. The probability values come from the saved estimator's `predict_proba()` output and are associated with its verified class order. They describe this dataset-trained model output only; they are not calibrated clinical risks or medical advice. The website maps dataset class 0 to “No Disease” and class 1 to “Disease,” as documented by the original notebook.
 
 ## Errors
 

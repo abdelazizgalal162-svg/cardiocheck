@@ -15,14 +15,16 @@
 | Dataset release handling | CSV remains ignored and absent from the tracked file list | `.gitignore` excludes `data/*.csv`; local acquisition instructions are in `data/README.md` |
 | Model/research preservation | Saved pipeline, evaluation results, original notebook and inference artifacts retained | No model retraining; original notebook untouched |
 | Inference artifact availability | Model and metrics files are included in the backend Vercel Function configuration | `vercel.json` includes `artifacts/cardio_pipeline.joblib` and `artifacts/final_metrics.json` |
+| GitHub release | **Pushed to `main`** | `3e731ac047a65c551baf448d8c5b2b9e5b48b54e` in `abdelazizgalal162-svg/cardiocheck` |
+| Vercel production deployments | **Both READY** on the release commit | Existing `cardiocheck-web` and `cardiocheck-api` projects |
+| Public prediction flow | **Passed** in headless Chromium | Public frontend submitted a hypothetical assessment to the public API; HTTP 200, real class/probabilities rendered, exact CORS origin allowed |
+| Public mobile layout | **Passed at 390 px** | Landing, Assessment, and Results had no horizontal overflow |
+| Public browser errors | **None observed** | No page errors, console errors, or localhost requests during the live flow |
 
 The backend test command needed local network permission because Windows TestClient starts its lifespan runner using local sockets. With that permission granted, the complete suite passed; no tests were skipped or relaxed. The two warnings are a Starlette/httpx deprecation notice and joblib's inability to detect physical core count in this environment.
 
-## Still pending
+## Remaining verification
 
 | Check | Status |
 |---|---|
-| GitHub push | Pending through the connected GitHub integration; see release status in the deployment guide. |
-| Existing Vercel projects | The frontend and backend need the verified commit before their connected Git deployments can build it. |
-| Public end-to-end workflow | Not verified for this new version. The local production build was tested against local FastAPI; existing public deployments still need to receive the commit. |
 | Docker build | Not run; Docker CLI/engine availability was not established for this verification session. |
