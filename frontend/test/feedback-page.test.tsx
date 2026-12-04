@@ -8,6 +8,8 @@ describe("feedback page", () => {
     render(<FeedbackPage />);
 
     expect(screen.queryByTitle("CardioCheck user feedback form")).not.toBeInTheDocument();
+    expect(document.getElementById("feedback-form-panel")).toBeInTheDocument();
+    expect(document.getElementById("feedback-form-panel")).toHaveAttribute("hidden");
     expect(screen.getByRole("button", { name: "Open Feedback" })).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByRole("link", { name: /open form in a new tab/i })).toHaveAttribute(
       "href",
@@ -21,6 +23,7 @@ describe("feedback page", () => {
     render(<FeedbackPage />);
 
     fireEvent.click(screen.getByRole("button", { name: "Open Feedback" }));
+    expect(document.getElementById("feedback-form-panel")).not.toHaveAttribute("hidden");
     const frame = screen.getByTitle("CardioCheck user feedback form");
     expect(frame).toHaveAttribute("src", FEEDBACK_FORM_EMBED_URL);
     expect(screen.getByText("Loading feedback form…")).toBeInTheDocument();
