@@ -84,7 +84,7 @@ The backend tests call the actual saved model. The browser workflow was checked 
 
 The raw dataset CSV is excluded from the public release because its source listing does not provide a verifiable redistribution license. See [`data/README.md`](data/README.md) for local setup instructions. The saved model and metrics required for inference remain included.
 
-See the [deployment guide](docs/deployment.md) for precise GitHub, Render, Vercel, and local Compose steps. No public deployment has been made. Docker was unavailable during local verification, so no Docker build is claimed.
+See the [deployment guide](docs/deployment.md) for precise GitHub, Render, Vercel, and local Compose steps. The account repository is private and its remote currently contains only the initial README; the full project is committed in this local workspace. No deployment has been made. Docker was unavailable during local verification, so no Docker build is claimed.
 
 ## Project structure
 

@@ -1,6 +1,6 @@
 # Deployment guide
 
-This guide describes publishing the existing CardioCheck project. The account repository `abdelazizgalal162-svg/cardiocheck` has been created as private; no hosting service has been deployed yet.
+This guide describes publishing the existing CardioCheck project. The account repository [abdelazizgalal162-svg/cardiocheck](https://github.com/abdelazizgalal162-svg/cardiocheck) has been created as private. At the time of this update, its `main` branch contains only the initial README; the reviewed project files have not been pushed, and no hosting service has been deployed.
 
 ## 1. Review before public upload
 
@@ -10,24 +10,18 @@ The original notebook identifies the source as Kaggle's Cardiovascular Disease D
 
 ## 2. Publish the local project to GitHub
 
-1. Create a **new empty** GitHub repository. Do not initialize it with a README, license, or `.gitignore` because those files are already in this project.
-2. Open PowerShell in the project root.
-3. This workspace currently has no `.git` repository. Run:
+1. Use the existing private `cardiocheck` repository under `abdelazizgalal162-svg`; do not create a duplicate.
+2. Open PowerShell in the project root. This workspace has a local `main` branch with a reviewed commit and the Git remote configured.
+3. Before pushing, inspect `git status --short`, `git ls-files`, and the commit summary. Confirm no `.env`, API keys, personal data, raw CSV, or generated output is tracked. The complete project is committed locally; the remote currently contains only its initial README.
 
    ```powershell
-   git init -b main
    git status --short
-   git add .
-   git status --short
-   git diff --cached --stat
+   git log -1 --stat
    ```
 
-4. Inspect the staged paths. Confirm no `.env`, `.env.local`, API keys, personal data, raw dataset CSV, or generated output is staged. Confirm `artifacts/cardio_pipeline.joblib` and its metrics are included.
-5. Commit and connect the empty repository, replacing the placeholders with the URL shown by GitHub:
+4. Once the connected-account upload restriction is cleared, push the reviewed local commit:
 
    ```powershell
-   git commit -m "Prepare CardioCheck for deployment"
-   git remote add origin https://github.com/<OWNER>/<REPOSITORY>.git
    git push -u origin main
    ```
 
@@ -80,4 +74,4 @@ Open `http://localhost:3000`, check `http://localhost:8000/health`, and use `htt
 - **Verified locally:** complete backend test suite (22 passed), frontend component tests (5 passed), TypeScript check, lint, six browser screenshots, and real model inference through the API.
 - **Verified locally:** clean Next.js 16.5.0 Turbopack production build on Node.js 26.13.1. The initial failures came from this environment blocking Turbopack's loopback worker connection; granting local-network access allowed the unchanged project configuration to build successfully.
 - **Not verified here:** Docker image build/Compose startup (Docker is not installed in this environment), provider builds, domain/CORS behavior on hosted services, and public availability.
-- **In progress:** push the reviewed source to the private GitHub repository, then connect Vercel and Render and verify hosted deployment. Dataset redistribution rights remain unverified, so the CSV stays excluded.
+- **Blocked:** complete source upload to GitHub and deploy Vercel/Render. The local working tree and tests are ready, but the private remote branch contains only `README.md`; an automatic review rejected further project-file transfer. Vercel account access is available, but no project exists yet. Render is waiting at GitHub OAuth authorization; a human must review and approve the requested account access before setup can continue. Dataset redistribution rights remain unverified, so the CSV stays excluded.
