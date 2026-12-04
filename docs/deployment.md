@@ -1,77 +1,63 @@
-# Deployment guide
+# Vercel deployment
 
-This guide describes publishing the existing CardioCheck project. The account repository [abdelazizgalal162-svg/cardiocheck](https://github.com/abdelazizgalal162-svg/cardiocheck) has been created as private. At the time of this update, its `main` branch contains only the initial README; the reviewed project files have not been pushed, and no hosting service has been deployed.
+CardioCheck is configured for two separate Vercel Hobby projects connected to the same personal GitHub repository. This deployment guide covers the existing architecture; it does not use Render or any paid hosting product.
 
-## 1. Review before public upload
+## Current status
 
-The root `.gitignore` excludes local environment files, keys, generated work, output archives, and `data/*.csv`. The frontend ignores its `.env*` files. Keep `.env.example`; it contains local development values only. Run `git status --short` and a text-only secret scan before staging.
+- **Verified locally:** the frontend reads `NEXT_PUBLIC_API_BASE_URL`, does not use a localhost fallback in production, and the FastAPI app requires `CORS_ORIGINS` when `APP_ENV=production`.
+- **Configured in this repository:** the frontend and backend project roots are documented below; the backend has a root `index.py` FastAPI entrypoint and a Python dependency manifest. `vercel.json` includes the model pipeline and evaluation metrics needed at inference and excludes the dataset and unrelated files.
+- **Not yet verified:** Vercel project creation, deployment URLs, environment-variable values in Vercel, public endpoint health, cross-origin requests, and the live prediction workflow. Do not treat the example domain names below as deployed URLs.
+- **Account plan:** the connected Vercel workspace was previously observed on Hobby. Vercel describes Hobby as free for personal, non-commercial use. This educational project must remain within that plan's terms and usage limits. No billing upgrade is authorized.
 
-The original notebook identifies the source as Kaggle's Cardiovascular Disease Dataset by `sulianova` ([source listing](https://www.kaggle.com/datasets/sulianova/cardiovascular-disease-dataset)). The source page did not expose readable license terms that could be verified during this review, and an available metadata index reports the license as unknown ([metadata index](https://free2aitools.com/dataset/sulianova/cardiovascular-disease-dataset)). Therefore, the raw CSV is excluded from Git and the project archive; do not add it to a public repository unless the source owner or Kaggle listing provides clear redistribution terms. See `data/README.md` for local acquisition and placement instructions. The saved model bundle and metrics remain included and are sufficient for inference; Docker copies only the model, metrics, shared prediction module, and backend application.
+## Prerequisites
 
-## 2. Publish the local project to GitHub
+1. Push the reviewed project commit to the repository's default branch.
+2. Sign in to the Vercel account and keep the Hobby plan selected.
+3. In Vercel's Git repository connection screen, grant access only to `abdelazizgalal162-svg/cardiocheck` if repository-level selection is available.
 
-1. Use the existing private `cardiocheck` repository under `abdelazizgalal162-svg`; do not create a duplicate.
-2. Open PowerShell in the project root. This workspace has a local `main` branch with a reviewed commit and the Git remote configured.
-3. Before pushing, inspect `git status --short`, `git ls-files`, and the commit summary. Confirm no `.env`, API keys, personal data, raw CSV, or generated output is tracked. The complete project is committed locally; the remote currently contains only its initial README.
+## Create the FastAPI backend project
 
-   ```powershell
-   git status --short
-   git log -1 --stat
-   ```
+1. In Vercel, choose **Add New → Project** and import `abdelazizgalal162-svg/cardiocheck`.
+2. Set **Project Name** to `cardiocheck-api` and **Root Directory** to `.` (the repository root). Leave the root directory setting at the repository root; this is where `index.py`, `pyproject.toml`, and `requirements.txt` live.
+3. Use the FastAPI/Python framework detection. The root `index.py` exports the existing `backend.app.main:app`; `vercel.json` includes `cardio.py`, `artifacts/cardio_pipeline.joblib`, and `artifacts/final_metrics.json` in that Function.
+4. Add these **Production** environment variables before the first production deployment:
 
-4. Once the connected-account upload restriction is cleared, push the reviewed local commit:
+   | Name | Value |
+   | --- | --- |
+   | `APP_ENV` | `production` |
+   | `CORS_ORIGINS` | `https://<actual-frontend-domain>` |
+   | `LOG_LEVEL` | `INFO` |
 
-   ```powershell
-   git push -u origin main
-   ```
+5. Deploy, then verify `https://<actual-backend-domain>/health` returns HTTP 200 and JSON containing `"model_loaded": true`. Also verify `/api/v1/model-info`.
 
-If Git prompts for author identity, set your own `user.name` and `user.email`; do not use someone else's identity. Authenticate through GitHub's approved sign-in flow. No credentials belong in project files.
+## Create the Next.js frontend project
 
-## 3. Create the Vercel project
+1. In Vercel, import the same repository again as a new project; do not use the API project.
+2. Set **Project Name** to `cardiocheck` and **Root Directory** to `frontend`. Vercel should detect Next.js.
+3. Add `NEXT_PUBLIC_API_BASE_URL` with the exact HTTPS origin of the deployed backend, without a trailing slash (for example, `https://<actual-backend-domain>`). Add it to **Production** and any preview environments that need to call the production API.
+4. Deploy. Record the real production domain Vercel assigns, then update the backend's `CORS_ORIGINS` to that exact origin. Redeploy the backend after changing the variable; redeploy the frontend if its API URL changed.
 
-1. In Vercel, import the GitHub repository.
-2. Set **Root Directory** to `frontend` and keep the Next.js framework preset. Use Node.js 22.x.
-3. Deploy once to obtain the project's production domain. The pages can render before the API is connected; assessment and live model metrics require the backend URL.
-4. Copy the exact production origin, such as `https://<project>.vercel.app`. Do not include a route or `/api/v1` suffix.
+## Verify the public workflow
 
-## 4. Deploy the API to Render
+Use the real Vercel-assigned URLs, not placeholders:
 
-The root `render.yaml` defines the API service and uses `backend/Dockerfile` with the repository root as its Docker build context.
+1. Open the frontend origin and check Landing, Assessment, and Results navigation.
+2. Load the backend `/health` and `/api/v1/model-info` endpoints.
+3. Submit a hypothetical, valid assessment from the public frontend; confirm the result is returned by the deployed API.
+4. Submit invalid values and verify the form/API displays validation feedback.
+5. In browser developer tools, confirm the prediction request succeeds and the response includes the frontend origin in `Access-Control-Allow-Origin`. Confirm there are no API requests to localhost.
+6. Review the Vercel deployment logs and confirm both projects remain on Hobby with no paid add-ons or billing changes.
 
-1. In Render, create a **Blueprint** from the GitHub repository and select its root `render.yaml`.
-2. When prompted for `CORS_ORIGINS`, enter the exact Vercel production origin from the previous step. Use `https://<project>.vercel.app`; add other origins only when you intentionally support them.
-3. Deploy the `cardiocheck-api` web service. Render supplies `PORT`; the container binds to `0.0.0.0:$PORT`. The `/health` endpoint is configured as the health check.
-4. Copy the actual Render service URL from its dashboard. Verify these endpoints:
-   - `https://<render-service>.onrender.com/health`
-   - `https://<render-service>.onrender.com/api/v1/model-info`
-   - `https://<render-service>.onrender.com/docs`
+## Repository and data handling
 
-The service needs no API key or database. `CORS_ORIGINS` is required in production; production startup does not fall back to localhost.
+`data/cardio_train.csv` is intentionally not tracked because the upstream listing did not provide a verifiable redistribution license. The saved inference model and metrics are tracked and included by the backend deployment configuration. The source notebook is retained in the repository and excluded from the deployed Python Function bundle. Refer to [`../data/README.md`](../data/README.md) for local dataset setup.
 
-## 5. Connect and verify Vercel
+Do not commit `.env` files, credentials, tokens, or local dataset files. The expected local variable names are listed in `.env.example`; frontend local settings belong in the ignored `frontend/.env.local`.
 
-1. In Vercel, open the project's **Settings → Environment Variables**.
-2. Add `NEXT_PUBLIC_API_BASE_URL` with the Render origin, for example `https://<render-service>.onrender.com` (no trailing path).
-3. Apply it to Production and redeploy. This `NEXT_PUBLIC_` value is visible to browsers and must never contain a secret.
-4. Open the deployed site, check that the holdout metrics load, submit only a hypothetical example, and verify the result page. Confirm the browser's API request succeeds under the configured CORS origin.
-5. If you use Vercel preview deployments, add the exact preview origins to Render's comma-separated `CORS_ORIGINS` or keep previews disconnected from the production API.
+## Troubleshooting
 
-Vercel environment changes apply to new deployments, so redeploy after changing the API URL. Hosting plans and cold-start behavior can change; review current pricing, limits, and logging/privacy settings in both providers before choosing a public plan.
-
-## 6. Local Docker Compose
-
-Docker Compose is for local development. It supplies `localhost` origins and maps the API to port 8000. From the project root, install Docker Desktop / Engine and Compose, then run:
-
-```powershell
-docker compose config
-docker compose up --build
-```
-
-Open `http://localhost:3000`, check `http://localhost:8000/health`, and use `http://localhost:8000/docs`. For a standalone frontend image build, pass `--build-arg NEXT_PUBLIC_API_BASE_URL=https://<your-api-origin>`; the production Docker build fails when this value is missing. The backend Docker image uses Render's `PORT` when present and defaults to port 10000.
-
-## Status
-
-- **Verified locally:** complete backend test suite (22 passed), frontend component tests (5 passed), TypeScript check, lint, six browser screenshots, and real model inference through the API.
-- **Verified locally:** clean Next.js 16.5.0 Turbopack production build on Node.js 26.13.1. The initial failures came from this environment blocking Turbopack's loopback worker connection; granting local-network access allowed the unchanged project configuration to build successfully.
-- **Not verified here:** Docker image build/Compose startup (Docker is not installed in this environment), provider builds, domain/CORS behavior on hosted services, and public availability.
-- **Blocked:** complete source upload to GitHub and deploy Vercel/Render. The local working tree and tests are ready, but the private remote branch contains only `README.md`; an automatic review rejected further project-file transfer. Vercel account access is available, but no project exists yet. Render's GitHub OAuth and email verification are complete and its dashboard is accessible; no service has been created because the repository source is incomplete. Dataset redistribution rights remain unverified, so the CSV stays excluded.
+- **Backend fails at startup:** check that Vercel used the repository root, detected Python, and installed the root `requirements.txt`; verify `APP_ENV` and `CORS_ORIGINS` are set in the Production environment.
+- **Model file missing:** inspect the backend build output for `artifacts/cardio_pipeline.joblib` and `artifacts/final_metrics.json`; both must be included in the Function bundle.
+- **Browser CORS error:** make `CORS_ORIGINS` exactly match the frontend's deployed origin, including scheme and excluding a path or trailing slash, then redeploy the backend.
+- **Frontend says service is unconfigured:** check the Production value of `NEXT_PUBLIC_API_BASE_URL` and redeploy the frontend. `NEXT_PUBLIC_` values are embedded during the build.
+- **Hobby restriction or quota is reached:** do not enable billing or upgrade. Pause deployment and investigate within the free plan limits first.

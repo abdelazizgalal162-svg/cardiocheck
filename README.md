@@ -80,11 +80,11 @@ The backend tests call the actual saved model. The browser workflow was checked 
 
 ## Deployment
 
-`render.yaml` prepares the FastAPI Docker web service. Deploy the Next.js frontend on Vercel from the `frontend/` root and configure `NEXT_PUBLIC_API_BASE_URL` with the Render service origin. Set the Render `CORS_ORIGINS` value to the exact Vercel production origin. Production frontend builds do not silently fall back to localhost, and the backend requires CORS configuration in production.
+The deployment target is two separate Vercel Hobby projects connected to this GitHub repository: the Next.js frontend uses `frontend/` as its Root Directory, while the FastAPI backend uses the repository root. The root `index.py`, `pyproject.toml`, and `vercel.json` configure the existing FastAPI app and include its model and metrics artifacts in the Python Function. No Render service is part of this deployment path.
 
-The raw dataset CSV is excluded from the public release because its source listing does not provide a verifiable redistribution license. See [`data/README.md`](data/README.md) for local setup instructions. The saved model and metrics required for inference remain included.
+Configure `NEXT_PUBLIC_API_BASE_URL` in the frontend project with the deployed backend origin. Configure `APP_ENV=production`, `CORS_ORIGINS` as the exact deployed frontend origin, and `LOG_LEVEL=INFO` in the backend project. Production frontend builds do not fall back to localhost; the backend refuses to start in production without CORS configuration. See the [Vercel deployment guide](docs/deployment.md) for the step-by-step setup and current verification status.
 
-See the [deployment guide](docs/deployment.md) for precise GitHub, Render, Vercel, and local Compose steps. The account repository is private and its remote currently contains only the initial README; the full project is committed in this local workspace. No deployment has been made. Docker was unavailable during local verification, so no Docker build is claimed.
+The raw dataset CSV is excluded from the release because the source listing does not provide a verifiable redistribution license. See [`data/README.md`](data/README.md) for instructions to obtain and place a local copy. The original notebook, trained model, metrics, and screenshots remain in the project.
 
 ## Project structure
 
@@ -98,6 +98,8 @@ notebooks/                Original supplied notebook, unchanged
 legacy/                   Previous Streamlit app, retained as a legacy reference
 docs/                     Methodology, deployment, API, testing, screenshots
 cardio.py                 Shared input validation and model boundary
-render.yaml               Render API service definition
 docker-compose.yml        Local-development two-service Compose configuration
+index.py                  Vercel Python Function entrypoint for FastAPI
+pyproject.toml             Vercel Python app entrypoint and runtime version
+vercel.json                Model-artifact inclusion and bundle exclusions
 ```
