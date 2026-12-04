@@ -1,0 +1,8 @@
+{
+  "selected_model": "HistGradientBoosting (tuned)",
+  "baseline_cv_roc_auc_mean": 0.8013957289432362,
+  "bmi_added_cv_roc_auc_mean": 0.8011418446395636,
+  "baseline_cv_f1_mean": 0.7214165941166587,
+  "bmi_added_cv_f1_mean": 0.7216355348190454,
+  "decision": "BMI was evaluated using training folds only; the primary model selection and holdout test remain based on the original features."
+}

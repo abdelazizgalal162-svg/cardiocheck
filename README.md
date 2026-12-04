@@ -1,0 +1,103 @@
+# CardioCheck — Intelligent Cardiovascular Insights
+
+CardioCheck is an educational web application around the existing cardiovascular dataset classifier. A Next.js App Router site calls a FastAPI service, which validates submitted examples and runs the saved scikit-learn pipeline. It returns only a dataset class label.
+
+> **Educational use only.** This is not a clinical tool, diagnosis, personal risk estimate, or prediction of future disease. Do not use its output for health decisions. Use hypothetical examples only.
+
+## Screenshots
+
+Captured from the actual local website. The Results image uses a hypothetical example and a prediction returned by the saved model through FastAPI.
+
+| Desktop landing | Desktop assessment | Desktop results |
+|---|---|---|
+| ![CardioCheck desktop landing page](docs/screenshots/landing-desktop.jpg) | ![CardioCheck desktop assessment page](docs/screenshots/assessment-desktop.jpg) | ![CardioCheck desktop results page](docs/screenshots/results-desktop.jpg) |
+
+| Mobile landing | Mobile assessment | Mobile results |
+|---|---|---|
+| ![CardioCheck mobile landing page](docs/screenshots/landing-mobile.jpg) | ![CardioCheck mobile assessment page](docs/screenshots/assessment-mobile.jpg) | ![CardioCheck mobile results page](docs/screenshots/results-mobile.jpg) |
+
+These are genuine captures from the running website. Mobile screenshots use a 400 × 642 responsive browser viewport.
+
+## Run locally
+
+Requirements: Python 3.11+, Node.js 22+, npm.
+
+### 1. Start FastAPI from the project root
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r backend/requirements-dev.txt
+uvicorn backend.app.main:app --reload --port 8000
+```
+
+API documentation: `http://localhost:8000/docs`; readiness: `http://localhost:8000/health`.
+
+### 2. Start the website in another terminal
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. Development mode defaults to the local API at `http://localhost:8000`. To override it, set `NEXT_PUBLIC_API_BASE_URL` in `frontend/.env.local`. That environment file is ignored by Git.
+
+## API
+
+- `GET /health` — readiness and model-loaded state.
+- `GET /api/v1/model-info` — model details and verified holdout metrics.
+- `POST /api/v1/predict` — validated assessment mapped to the saved model's feature order; returns a dataset class only.
+- `GET /docs` — generated OpenAPI / Swagger reference.
+
+Assessment inputs stay in browser memory for the current session and are not saved to an account or database. Hosting platforms may retain operational logs. Do not enter identifying or real patient information.
+
+## Model and evaluation
+
+The preserved artifact is `artifacts/cardio_pipeline.joblib`; required feature order and validation are shared through `cardio.py`. The pre-existing evaluation artifact reports an internal 20% stratified holdout with accuracy 0.7315, precision 0.7470, recall 0.6917, F1 0.7183, and ROC-AUC 0.8006 (n=13,719). These describe a dataset holdout, not clinical performance. The web integration does not retrain or change the selected model.
+
+See the [model card](docs/model-card.md), [methodology and limitations](docs/limitations.md), [market analysis](docs/market-analysis.md), and [demo walkthrough](docs/demo.md).
+
+## Tests and build checks
+
+From the project root:
+
+```powershell
+python -m pytest -q
+```
+
+From `frontend/`:
+
+```powershell
+npm ci
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+The backend tests call the actual saved model. The browser workflow was checked locally from assessment through results using the live API. The status of screenshot, mobile, and Docker checks is listed in `docs/evaluation-checklist.md`.
+
+## Deployment
+
+`render.yaml` prepares the FastAPI Docker web service. Deploy the Next.js frontend on Vercel from the `frontend/` root and configure `NEXT_PUBLIC_API_BASE_URL` with the Render service origin. Set the Render `CORS_ORIGINS` value to the exact Vercel production origin. Production frontend builds do not silently fall back to localhost, and the backend requires CORS configuration in production.
+
+The raw dataset CSV is excluded from the public release because its source listing does not provide a verifiable redistribution license. See [`data/README.md`](data/README.md) for local setup instructions. The saved model and metrics required for inference remain included.
+
+See the [deployment guide](docs/deployment.md) for precise GitHub, Render, Vercel, and local Compose steps. No public deployment has been made. Docker was unavailable during local verification, so no Docker build is claimed.
+
+## Project structure
+
+```text
+frontend/                 Next.js App Router, React, TypeScript, Tailwind, Lucide
+backend/app/              FastAPI routes, schemas, lifecycle, model service
+backend/tests/            API contract and real-model integration tests
+artifacts/                Existing trained model and evaluation outputs
+data/                     Dataset provenance and local CSV instructions (raw data excluded)
+notebooks/                Original supplied notebook, unchanged
+legacy/                   Previous Streamlit app, retained as a legacy reference
+docs/                     Methodology, deployment, API, testing, screenshots
+cardio.py                 Shared input validation and model boundary
+render.yaml               Render API service definition
+docker-compose.yml        Local-development two-service Compose configuration
+```

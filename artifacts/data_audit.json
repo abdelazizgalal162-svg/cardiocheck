@@ -1,0 +1,18 @@
+{
+  "input_rows": 70000,
+  "missing_cells": 0,
+  "exact_duplicate_rows_including_id": 0,
+  "exact_duplicate_rows_excluding_id": 24,
+  "target_counts_before_cleaning": {
+    "0": 35021,
+    "1": 34979
+  },
+  "removed_implausible_rows": 1385,
+  "removed_exact_duplicate_profiles": 24,
+  "training_rows": 68591,
+  "target_counts_after_cleaning": {
+    "0": 34653,
+    "1": 33938
+  },
+  "cleaning_rule": "Broad plausibility bounds from the supplied notebook; no outlier trimming beyond these rules."
+}
