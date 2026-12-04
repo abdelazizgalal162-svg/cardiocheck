@@ -2,6 +2,8 @@
 
 This Next.js App Router frontend provides the CardioCheck landing page, assessment, results, methodology, and feedback pages. It sends assessment input to the FastAPI service; prediction and feature preparation remain on the backend.
 
+The Feedback page embeds the public CardioCheck Google Form and includes a link to open it separately. Google Forms handles response collection and storage; the application does not receive or store responses. The form URL is a public responder URL, not a credential. Do not request health information in feedback submissions.
+
 ## Run locally
 
 Use Node.js 22 and npm. Start the API from the project root first (see the root README), then run:
@@ -24,3 +26,4 @@ npm run build
 ```
 
 See the project [deployment guide](../docs/deployment.md) and [API contract](../docs/api.md). Assessment values are held in memory for the current browser session only and are not stored in an account or database.
+
