@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "CardioCheck | Cardiovascular information", template: "%s · CardioCheck" },
-  description: "Explore how CardioCheck categorizes a hypothetical set of cardiovascular measurements. Informational use only; not a diagnosis or personal risk estimate.",
+  description: "A simple, guided way to explore cardiovascular health information.",
   robots: { index: false, follow: false },
 };
 

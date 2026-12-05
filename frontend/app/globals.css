@@ -604,3 +604,8 @@ body { color: var(--ink); }
 @media (max-width: 380px) {
   .wizard-step-labels { display: none; }
 }
+
+
+.result-detail-single {
+  grid-template-columns: minmax(0, 1fr);
+}

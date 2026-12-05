@@ -23,12 +23,11 @@ export function SiteFooter() {
         </nav>
         <div className="footer-disclaimer">
           <ShieldCheck size={19} />
-          <p>Informational use only. CardioCheck is not a diagnosis or a personal risk estimate.</p>
+          <p>CardioCheck does not replace advice from a qualified health professional.</p>
         </div>
       </div>
       <div className="page-shell footer-bottom">
         <span>© 2026 CardioCheck</span>
-        <span>Use hypothetical or de-identified examples</span>
       </div>
     </footer>
   );

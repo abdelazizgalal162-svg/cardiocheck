@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ArrowRight, HeartPulse, ShieldCheck } from "lucide-react";
 
 const steps = [
-  { number: "01", title: "Enter your information", copy: "Use a hypothetical or de-identified example." },
-  { number: "02", title: "Complete the assessment", copy: "Move through a few clear, guided steps." },
-  { number: "03", title: "Understand the result", copy: "See the category returned for your example, with its limitations explained." },
+  { number: "01", title: "Enter your information", copy: "Share a few details about your measurements and lifestyle." },
+  { number: "02", title: "Review your information", copy: "Check your answers before requesting a result." },
+  { number: "03", title: "See your result", copy: "View the category returned for your assessment." },
 ];
 
 export default function Home() {
@@ -13,23 +13,19 @@ export default function Home() {
       <section className="home-hero page-shell">
         <div className="home-copy">
           <div className="eyebrow"><span className="status-dot" /> CARDIOCHECK</div>
-          <h1>Explore your cardiovascular profile in about a minute.</h1>
+          <h1>A clearer picture of your heart health in about a minute.</h1>
           <p className="home-lede">
-            Enter a hypothetical or de-identified example to see how CardioCheck
-            categorizes a set of cardiovascular measurements.
+            Complete a short, guided assessment using a few health measurements and lifestyle details.
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" href="/assessment">
-              Start assessment <ArrowRight size={17} />
+              Start Assessment <ArrowRight size={17} />
             </Link>
             <Link className="button button-quiet" href="/about">
-              Learn about CardioCheck <ArrowRight size={17} />
+              Learn About CardioCheck <ArrowRight size={17} />
             </Link>
           </div>
-          <p className="home-hero-note">
-            <ShieldCheck size={16} />
-            Informational only. This is not a diagnosis or an individual risk estimate.
-          </p>
+  
         </div>
         <div className="home-visual" role="img" aria-label="CardioCheck cardiovascular assessment illustration">
           <div className="home-visual-orbit" />
@@ -63,28 +59,16 @@ export default function Home() {
 
       <section className="home-value page-shell" aria-labelledby="what-youll-see-title">
         <div>
-          <span className="eyebrow">WHAT YOU’LL SEE</span>
-          <h2 id="what-youll-see-title">A result with its limits made clear.</h2>
+          <span className="eyebrow">YOUR RESULT</span>
+          <h2 id="what-youll-see-title">A clear result from your assessment.</h2>
         </div>
         <p>
-          CardioCheck returns a category label from its source data for the example
-          you enter. It does not calculate your personal heart-disease risk or tell
-          you your current health status.
+          CardioCheck returns a category based on the information you enter, with a
+          clear summary of your answers.
         </p>
       </section>
 
-      <section className="home-safety page-shell" aria-labelledby="important-note-title">
-        <span className="home-safety-icon"><ShieldCheck size={22} /></span>
-        <div>
-          <span className="eyebrow">IMPORTANT NOTE</span>
-          <h2 id="important-note-title">Information only—not medical advice.</h2>
-          <p>
-            CardioCheck is not a medical diagnosis or a substitute for advice from a
-            qualified health professional. Do not use its output to make healthcare
-            decisions.
-          </p>
-        </div>
-      </section>
+
     </main>
   );
 }

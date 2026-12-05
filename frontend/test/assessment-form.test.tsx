@@ -31,7 +31,7 @@ async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
   await user.selectOptions(screen.getByLabelText("Alcohol consumption"), "no");
   await user.selectOptions(screen.getByLabelText("Physically active"), "yes");
   await user.click(screen.getByRole("button", { name: /Continue/ }));
-  expect(screen.getByRole("heading", { name: "Review your example" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Review your answers" })).toBeInTheDocument();
 }
 
 describe("assessment workflow", () => {
@@ -70,7 +70,7 @@ describe("assessment workflow", () => {
     });
     renderForm();
     await fillRequiredFields(user);
-    await user.click(screen.getByRole("button", { name: /Get model output/ }));
+    await user.click(screen.getByRole("button", { name: /View result/ }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/results"));
     expect(createPrediction).toHaveBeenCalledWith(expect.objectContaining({
       age: 50, gender: "female", height_cm: 170, weight_kg: 70,
@@ -84,7 +84,7 @@ describe("assessment workflow", () => {
     vi.mocked(createPrediction).mockReturnValue(new Promise((resolve) => { finishRequest = resolve; }));
     renderForm();
     await fillRequiredFields(user);
-    await user.click(screen.getByRole("button", { name: /Get model output/ }));
+    await user.click(screen.getByRole("button", { name: /View result/ }));
     expect(screen.getByRole("button", { name: /Processing/ })).toBeDisabled();
     finishRequest({ prediction: 0, label: "dataset_class_0", probabilities: { no_disease: 0.7, disease: 0.3 }, model_name: "HistGradientBoosting (tuned)", disclaimer: "Educational only." });
     await waitFor(() => expect(push).toHaveBeenCalledWith("/results"));
@@ -95,8 +95,8 @@ describe("assessment workflow", () => {
     vi.mocked(createPrediction).mockRejectedValue(new Error("Service is temporarily unavailable."));
     renderForm();
     await fillRequiredFields(user);
-    await user.click(screen.getByRole("button", { name: /Get model output/ }));
+    await user.click(screen.getByRole("button", { name: /View result/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Service is temporarily unavailable.");
-    expect(screen.getByRole("button", { name: /Get model output/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /View result/ })).toBeEnabled();
   });
 });

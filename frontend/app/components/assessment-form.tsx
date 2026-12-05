@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, LoaderCircle, LockKeyhole } from "lucide-react";
+import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import { createPrediction, type AssessmentPayload } from "@/lib/api";
 import { useAssessment } from "@/lib/assessment-context";
 
@@ -229,7 +229,7 @@ export function AssessmentForm() {
         <StepSection
           index="01"
           title="Basic information"
-          description="Start with age and gender category."
+          description="Start with age and gender."
         >
           <div className="field-grid field-grid-two">
             <NumberField
@@ -259,7 +259,7 @@ export function AssessmentForm() {
         <StepSection
           index="02"
           title="Health measurements"
-          description="Enter the measurements from your example."
+          description="Add your measurements."
         >
           <div className="field-grid field-grid-two">
             <NumberField
@@ -316,7 +316,7 @@ export function AssessmentForm() {
         <StepSection
           index="03"
           title="Health information & lifestyle"
-          description="Choose the categories represented by your example."
+          description="Choose the options that best describe you."
         >
           <div className="field-grid field-grid-two">
             <SelectField
@@ -378,8 +378,8 @@ export function AssessmentForm() {
       {step === 3 && (
         <StepSection
           index="04"
-          title="Review your example"
-          description="Check all 11 fields before requesting a result."
+          title="Review your answers"
+          description="Check all 11 answers before viewing your result."
         >
           <dl className="wizard-review-grid">
             <div><dt>Age</dt><dd>{values.age} years</dd></div>
@@ -420,20 +420,15 @@ export function AssessmentForm() {
               <ArrowLeft size={16} /> Back
             </button>
           )
-          : <p><LockKeyhole size={15} /> Use a hypothetical or de-identified example.</p>}
+          : <p>Review your answers before requesting a result.</p>}
         <button className="button button-primary submit-button" type="submit" disabled={isPending}>
           {isPending
-            ? <><LoaderCircle className="spin" size={17} /> Processing…</>
+            ? <><LoaderCircle className="spin" size={17} /> Preparing result…</>
             : step === 3
-              ? <>Get model output <ArrowRight size={17} /></>
+              ? <>View result <ArrowRight size={17} /></>
               : <>Continue <ArrowRight size={17} /></>}
         </button>
       </div>
-      {step === 3 && (
-        <p className="form-bottom-note">
-          <Check size={15} /> Your example is sent only after you choose Get model output.
-        </p>
-      )}
     </form>
   );
 }

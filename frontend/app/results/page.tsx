@@ -15,9 +15,9 @@ export default function ResultsPage() {
         <div className="empty-state">
           <span className="empty-symbol" aria-hidden="true">—</span>
           <h1>No result yet</h1>
-          <p>Complete the assessment to view the result for your example.</p>
+          <p>Complete the assessment to view your result.</p>
           <Link className="button button-primary" href="/assessment">
-            Start assessment <ArrowRight size={17} />
+            Start Assessment <ArrowRight size={17} />
           </Link>
         </div>
       </main>
@@ -28,8 +28,8 @@ export default function ResultsPage() {
   const classNumber = result.prediction;
   const classLabel = targetLabels[classNumber];
   const probabilityRows = [
-    { label: "Class 0 · No Disease", value: result.probabilities.no_disease, selected: classNumber === 0 },
-    { label: "Class 1 · Disease", value: result.probabilities.disease, selected: classNumber === 1 },
+    { label: "No Disease", value: result.probabilities.no_disease, selected: classNumber === 0 },
+    { label: "Disease", value: result.probabilities.disease, selected: classNumber === 1 },
   ];
 
   return (
@@ -38,24 +38,21 @@ export default function ResultsPage() {
         <ArrowLeft size={16} /> Back to assessment
       </Link>
       <div className="result-header">
-        <div className="eyebrow"><span className="status-dot" /> RESULT FOR YOUR EXAMPLE</div>
-        <h1>CardioCheck result</h1>
-        <p>This is the category returned for the information you entered.</p>
+        <div className="eyebrow"><span className="status-dot" /> YOUR RESULT</div>
+        <h1>Your CardioCheck result</h1>
+        <p>Here is the category returned for the information you entered.</p>
       </div>
 
       <section className="result-panel" aria-live="polite">
         <div className="result-panel-top">
           <span>RESULT CATEGORY</span>
-          <span className="result-chip">Informational output</span>
+          <span className="result-chip">Based on your answers</span>
         </div>
         <div className="result-value-row">
           <div>
-            <small>SOURCE DATA LABEL · CLASS {classNumber}</small>
+            <small>ASSESSMENT CATEGORY</small>
             <h2>{classLabel}</h2>
-            <p>
-              This label comes from the tool’s source data. It does not establish your
-              current health status or predict your personal risk.
-            </p>
+            <p>This category is an informational result, not a medical diagnosis.</p>
           </div>
           <div className="result-orb" aria-hidden="true"><ShieldCheck size={30} /></div>
         </div>
@@ -63,8 +60,8 @@ export default function ResultsPage() {
         <div className="probability-block">
           <div className="probability-heading">
             <div>
-              <b>How the tool categorized this example</b>
-              <p>These are model outputs, not a percentage chance of disease.</p>
+              <b>Category breakdown</b>
+              <p>These percentages show the assessment output for each category, not your chance of developing heart disease.</p>
             </div>
             <span>SUM 100%</span>
           </div>
@@ -72,7 +69,7 @@ export default function ResultsPage() {
             <div
               className="probability-row"
               key={row.label}
-              aria-label={`${row.label}: ${(row.value * 100).toFixed(1)} percent`}
+              aria-label={row.label + ": " + (row.value * 100).toFixed(1) + " percent"}
             >
               <div className="probability-label">
                 <span>{row.label}</span>
@@ -81,37 +78,26 @@ export default function ResultsPage() {
               <div
                 className="probability-track"
                 role="img"
-                aria-label={`${(row.value * 100).toFixed(1)} percent`}
+                aria-label={(row.value * 100).toFixed(1) + " percent"}
               >
                 <span
                   className={row.selected ? "probability-fill probability-fill-selected" : "probability-fill"}
-                  style={{ width: `${row.value * 100}%` }}
+                  style={{ width: row.value * 100 + "%" }}
                 />
               </div>
             </div>
           ))}
-          <p className="probability-confidence">
-            The returned percentages are not clinically calibrated and are not
-            individual health-risk estimates.
-          </p>
-        </div>
-        <div className="result-panel-note">
-          <ShieldCheck size={17} />
-          <span>
-            Class 0 and class 1 are labels used by the source data. They are not a
-            diagnosis, health-status determination, or personal risk assessment.
-          </span>
         </div>
       </section>
 
-      <div className="result-detail-grid">
+      <div className="result-detail-grid result-detail-single">
         <section className="detail-card">
           <div className="detail-card-head">
             <div>
-              <span className="eyebrow">INPUT REVIEW</span>
-              <h3>Your submitted example</h3>
+              <span className="eyebrow">ANSWER REVIEW</span>
+              <h3>Your submitted answers</h3>
             </div>
-            <span>{Object.keys(payload).length} fields</span>
+            <span>{Object.keys(payload).length} answers</span>
           </div>
           <dl className="review-grid">
             <div><dt>Age</dt><dd>{payload.age} years</dd></div>
@@ -126,18 +112,6 @@ export default function ResultsPage() {
             <div><dt>Physical activity</dt><dd>{payload.physically_active ? "Yes" : "No"}</dd></div>
           </dl>
         </section>
-        <aside className="detail-card result-limits">
-          <span className="aside-kicker">IMPORTANT CONTEXT</span>
-          <h3>Not a medical conclusion.</h3>
-          <p>
-            The category reflects patterns in the tool’s source data. It may not apply
-            to you or to other people and does not predict future events.
-          </p>
-          <p>
-            Do not use this output for diagnosis, reassurance, or treatment decisions.
-            Speak with a qualified health professional about health concerns.
-          </p>
-        </aside>
       </div>
 
       <div className="result-actions">
@@ -145,7 +119,6 @@ export default function ResultsPage() {
           <RefreshCw size={16} /> Start another assessment
         </Link>
       </div>
-      <p className="result-disclaimer">{result.disclaimer}</p>
     </main>
   );
 }

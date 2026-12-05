@@ -15,8 +15,7 @@ describe("feedback page", () => {
       "href",
       "https://docs.google.com/forms/d/e/1FAIpQLSdj92vaNfYLfkl75lb4vUiTnAuPbMPUq22UKpZq_YFyiA8MoA/viewform",
     );
-    expect(screen.getByText(/do not include personal medical information/i)).toBeInTheDocument();
-    expect(screen.getByText(/collected through Google Forms/i)).toBeInTheDocument();
+    expect(screen.getByText(/Responses are submitted and stored through Google Forms/i)).toBeInTheDocument();
   });
 
   it("opens the embedded form on demand and lets the user close it", () => {
