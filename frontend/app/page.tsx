@@ -13,7 +13,7 @@ export default function Home() {
       <section className="home-hero page-shell">
         <div className="home-copy">
           <div className="eyebrow"><span className="status-dot" /> CARDIOCHECK</div>
-          <h1>A clearer picture of your heart health in about a minute.</h1>
+          <h1>Get a Clearer Picture of Your Heart Health in 60 Seconds</h1>
           <p className="home-lede">
             Complete a short, guided assessment using a few health measurements and lifestyle details.
           </p>
