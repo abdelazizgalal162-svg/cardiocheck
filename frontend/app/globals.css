@@ -595,3 +595,12 @@ body { color: var(--ink); }
   .about-section p { font-size: 12px; }
   .about-privacy { padding: 19px; }
 }
+
+@media (max-width: 640px) {
+  .wizard-actions { align-items: stretch; flex-direction: column; gap: 10px; }
+  .wizard-actions > p { width: 100%; margin: 0; }
+  .wizard-actions > .button, .wizard-actions .submit-button { width: 100%; flex: none; }
+}
+@media (max-width: 380px) {
+  .wizard-step-labels { display: none; }
+}
