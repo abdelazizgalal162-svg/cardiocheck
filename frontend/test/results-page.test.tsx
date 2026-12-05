@@ -24,6 +24,6 @@ describe("results presentation", () => {
     screen.getByRole("button", { name: "Load result" }).click();
     expect(await screen.findByRole("heading", { name: expected })).toBeInTheDocument();
     expect(screen.getByText(probability)).toBeInTheDocument();
-    expect(screen.getByText(/not a diagnosis, health status determination, or personal risk assessment/i)).toBeInTheDocument();
+    expect(screen.getByText(/informational result, not a medical diagnosis/i)).toBeInTheDocument();
   });
 });

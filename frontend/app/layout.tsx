@@ -6,11 +6,21 @@ import { SiteFooter } from "@/app/components/site-footer";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "CardioCheck | Intelligent cardiovascular insights", template: "%s · CardioCheck" },
-  description: "Explore how a machine-learning model classifies a sample from a public cardiovascular dataset. Educational use only.",
+  title: { default: "CardioCheck | Cardiovascular information", template: "%s · CardioCheck" },
+  description: "A simple, guided way to explore cardiovascular health information.",
   robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><AppProviders><SiteHeader />{children}<SiteFooter /></AppProviders></body></html>;
+  return (
+    <html lang="en">
+      <body>
+        <AppProviders>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </AppProviders>
+      </body>
+    </html>
+  );
 }

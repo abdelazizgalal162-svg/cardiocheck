@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ExternalLink, MessageCircle } from "lucide-react";
 import { FeedbackFormEmbed } from "./feedback-form-embed";
 
 export const metadata = { title: "Feedback | CardioCheck" };
@@ -13,15 +13,8 @@ export default function FeedbackPage() {
       <section className="feedback-card">
         <span className="feedback-icon"><MessageCircle size={24} /></span>
         <div className="eyebrow">FEEDBACK &amp; CONTACT</div>
-        <h1>Help make the learning experience clearer.</h1>
-        <p>
-          Share a bug, suggestion, or general feedback using the form below. Your response is
-          collected through Google Forms and is not stored by CardioCheck.
-        </p>
-        <div className="feedback-note">
-          <ShieldCheck size={19} />
-          <span>Do not include personal medical information or details that could identify you.</span>
-        </div>
+        <h1>Help us improve CardioCheck.</h1>
+        <p>Tell us about your CardioCheck experience using our feedback form.</p>
         <FeedbackFormEmbed />
         <a
           className="button button-outline feedback-fallback"
@@ -32,11 +25,13 @@ export default function FeedbackPage() {
           Open form in a new tab <ExternalLink size={16} />
         </a>
         <p className="feedback-privacy">
-          Google Forms handles response submission and storage under the form owner’s Google
-          account. See Google’s <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+          Responses are submitted and stored through Google Forms under the form owner’s
+          account. See Google’s{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+            Privacy Policy
+          </a>.
         </p>
       </section>
     </main>
   );
 }
-
